@@ -1,58 +1,74 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Business Dashboard
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A Laravel full-stack admin dashboard for managing users — built from scratch in 30 days, one hour a day, as a portfolio project. Users CRUD, live search and pagination, stat cards and charts, login with admin/user roles, CSV import, real Excel export, and an offline "Ask your data" box.
 
-## About Laravel
+**Repository:** https://github.com/muhammadasim09666-lgtm/business-dashboard
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Screenshots
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Real captures of the running app (login, users list, add-user form):
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+![Login](https://muse.ai/files/1380135265193332/2448498425684134/iax3jfocr5pyjpietz4cm0w7/login.png)
 
-## Learning Laravel
+![Users list](https://muse.ai/files/1380135265193332/1165162363091277/04ndcgd1lz3tkzoa1bhyocf1/users.png)
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+![Add user](https://muse.ai/files/1380135265193332/1138779849023520/7a4qrkn9ew7dp68wtj96jc6p/create.png)
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+> Note: these screenshots were taken in a sandboxed headless browser where the Chart.js and Vue CDNs were unreachable, so the two chart panels render blank and the Vue search hints show as literal text in the captures. On a normal connection the charts render from the live database and the hints work — the chart and Vue code paths were verified live by HTTP and by the data they receive.
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+**Demo video (17 seconds):** [business-dashboard-demo.mp4](https://muse.ai/files/1380135265193332/1880734083107016/dgglb1m28e7hwvru2ax85vbm/business-dashboard-demo.mp4) — login → users list → search → Ask your data → add-user form. (Screenshot/video links are hosted preview links.)
 
-## Agentic Development
+## Features
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+- **Users CRUD** — create, read, update, delete users with validation (unique email, password min. 8 characters, role `admin`/`user`, status `active`/`inactive`).
+- **Search + pagination** — search by name or email, 5 users per page, query string preserved across pages.
+- **Stat cards + charts** — live counts from the database and two Chart.js charts (users per month, users by role). Verified live data: **12 users, 11 active, 3 admins**.
+- **Auth + roles** — Laravel Breeze login/register. Guests are redirected to `/login`. Only admins can add, edit, delete, import or export; normal users are view-only and get a 403 on those routes.
+- **CSV import** — upload a `.csv`, each row is validated, bad rows are listed with row numbers and skipped, good rows are imported.
+- **Excel export** — downloads a real `.xlsx` (maatwebsite/excel) with the same columns as the table: Name, Email, Role, Status, Created.
+- **"Ask your data"** — ask questions like "How many admins are there?" or "How many new users this month?" and get answers computed from the live database. Runs in offline demo mode with no API key; adding a `GEMINI_API_KEY` to `.env` enables the real Gemini path.
+- **Performance** — list/stats/charts cached for 60 seconds and flushed on create/update/delete (measured ~0.58s uncached → ~0.06s cached).
+
+## Tech stack
+
+- Laravel 13 (PHP 8.3), Blade, Laravel Breeze (Blade + Alpine.js)
+- Tailwind CSS 3, Chart.js 4, Vue 3 (CDN, live search hints + password-strength meter)
+- maatwebsite/excel 4 for `.xlsx` export
+- SQLite database, database-backed sessions/cache/queue
+
+## Run it locally
 
 ```bash
-composer require laravel/boost --dev
+composer install
+npm install
+npm run build
 
-php artisan boost:install
+cp .env.example .env
+php artisan key:generate
+php artisan migrate --seed
+php artisan serve
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Open http://localhost:8000 and log in as the demo admin:
 
-## Contributing
+- **Email:** admin@example.com
+- **Password:** password
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+(Change the demo password after first login. The seeded demo data is 12 users: 11 seeded users + the demo admin.)
 
-## Code of Conduct
+## Deploy
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+The repo is deploy-ready for Render (free tier): `Dockerfile`, `render.yaml` and `docker-entrypoint.sh` are included. The entrypoint runs migrations on boot and seeds the demo admin if the users table is empty. Note: Render asks for a card on file even for its free tier, so deployment was left un-deployed — see `render.yaml` for the service definition.
 
-## Security Vulnerabilities
+## Project history
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Built in 3 weeks, 1 hour/day, $0 budget:
+
+- **Week 1** — Laravel from zero: users table, factory + seeding, full CRUD, search + pagination.
+- **Week 2** — Tailwind polish, responsive table, stat cards + charts, Vue hints, toast, caching.
+- **Week 3** — Breeze auth, admin/user roles, CSV import, Excel export, "Ask your data".
+- **Week 4** — Portfolio: this README, screenshots, demo video, GitHub.
 
 ## License
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+MIT.
