@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ActivityLogController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
@@ -31,6 +32,8 @@ Route::middleware('auth')->group(function () {
     // Day 17: CSV import (admin only — enforced by the Gate in the controller).
     Route::get('/users/import', [UserController::class, 'importForm'])->name('users.import.form');
     Route::post('/users/import', [UserController::class, 'import'])->name('users.import');
+    // Activity log (admin only — enforced by the Gate in the controller).
+    Route::get('/activity-log', [ActivityLogController::class, 'index'])->name('activity-log.index');
 });
 
 require __DIR__.'/auth.php';

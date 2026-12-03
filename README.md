@@ -27,7 +27,44 @@ Real captures of the running app (login, users list, add-user form):
 - **CSV import** — upload a `.csv`, each row is validated, bad rows are listed with row numbers and skipped, good rows are imported.
 - **Excel export** — downloads a real `.xlsx` (maatwebsite/excel) with the same columns as the table: Name, Email, Role, Status, Created.
 - **"Ask your data"** — ask questions like "How many admins are there?" or "How many new users this month?" and get answers computed from the live database. Runs in offline demo mode with no API key; adding a `GEMINI_API_KEY` to `.env` enables the real Gemini path.
+- **Activity log** — every user create/update/delete and every login is recorded (who, what, when, IP) in the `activity_logs` table. Admins can view it at `/activity-log` (paginated, newest first); normal users get a 403.
+- **JSON API** — Sanctum token auth (see below). `GET /api/users` (search + pagination), `GET /api/users/{id}`, and admin-only `POST` / `PUT` / `DELETE /api/users/{id}`.
+- **Dark mode** — class-based Tailwind dark mode. The toggle in the navigation (and on the Users pages) switches the `dark` class on `<html>` and saves the choice in `localStorage`; it also respects the OS preference on first visit.
 - **Performance** — list/stats/charts cached for 60 seconds and flushed on create/update/delete (measured ~0.58s uncached → ~0.06s cached).
+
+## API
+
+Token auth with Laravel Sanctum. Get a token, then send it as a `Bearer` token:
+
+```bash
+# 1. Log in and get a token (demo admin: admin@example.com / password)
+curl -X POST http://localhost:8000/api/login \
+  -H 'Content-Type: application/json' \
+  -d '{"email":"admin@example.com","password":"password"}'
+# → {"token":"1|...","token_type":"Bearer","user":{...}}
+
+# 2. List users (search + pagination: ?search=...&per_page=10)
+curl http://localhost:8000/api/users?search=Day \
+  -H 'Authorization: Bearer 1|...'
+
+# 3. Create / update / delete (admins only — normal users get 403)
+curl -X POST http://localhost:8000/api/users \
+  -H 'Authorization: Bearer 1|...' -H 'Content-Type: application/json' \
+  -d '{"name":"New User","email":"new@example.com","password":"password123","role":"user","status":"active"}'
+
+curl -X PUT http://localhost:8000/api/users/2 \
+  -H 'Authorization: Bearer 1|...' -H 'Content-Type: application/json' \
+  -d '{"name":"Renamed"}'
+
+curl -X DELETE http://localhost:8000/api/users/2 \
+  -H 'Authorization: Bearer 1|...'
+
+# 4. Revoke the token when done
+curl -X POST http://localhost:8000/api/logout \
+  -H 'Authorization: Bearer 1|...'
+```
+
+All endpoints return JSON. Unauthenticated requests get `401`; non-admin write attempts get `403`.
 
 ## Tech stack
 
@@ -68,6 +105,7 @@ Built in 3 weeks, 1 hour/day, $0 budget:
 - **Week 2** — Tailwind polish, responsive table, stat cards + charts, Vue hints, toast, caching.
 - **Week 3** — Breeze auth, admin/user roles, CSV import, Excel export, "Ask your data".
 - **Week 4** — Portfolio: this README, screenshots, demo video, GitHub.
+- **Enhancements** — activity log, Sanctum JSON API, class-based dark mode (38 tests passing).
 
 ## License
 
