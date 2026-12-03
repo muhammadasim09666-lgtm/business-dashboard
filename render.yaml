@@ -1,0 +1,31 @@
+# Render deploy (free tier) — https://dashboard.render.com
+# 1. Push this project to GitHub (public repo business-dashboard)
+# 2. In Render: New + > Web Service > Build from a Git repository > pick business-dashboard
+# 3. Render detects this file. Set the env vars below in the Render dashboard.
+services:
+  - type: web
+    name: business-dashboard
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    envVars:
+      - key: APP_NAME
+        value: Business Dashboard
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_URL
+        sync: false
+      - key: APP_KEY
+        sync: false
+      - key: DB_CONNECTION
+        value: sqlite
+      - key: DB_DATABASE
+        value: /var/www/html/database/database.sqlite
+      - key: SESSION_DRIVER
+        value: database
+      - key: CACHE_STORE
+        value: database
+      - key: QUEUE_CONNECTION
+        value: database
