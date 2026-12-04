@@ -31,14 +31,14 @@
             @error('name')<p class="mt-1 text-sm text-red-700">{{ $message }}</p>@enderror
 
             <label for="email" class="mt-4 block text-sm font-semibold">Email</label>
-            <input id="email" name="email" type="email" v-model="email" value="{{ old('email') }}" required class="mt-1 w-full rounded-lg border px-3 py-2 text-sm dark:border-stone-600 dark:bg-stone-800 dark:text-stone-100 focus:outline-none focus:ring-1 focus:ring-red-600 {{ $errors->has('email') ? 'border-red-500' : 'border-stone-300' }}">
-            <p class="mt-1 text-xs text-stone-500 dark:text-stone-400">[[ emailHint ]]</p>
+            <input id="email" name="email" type="email" value="{{ old('email') }}" required class="mt-1 w-full rounded-lg border px-3 py-2 text-sm dark:border-stone-600 dark:bg-stone-800 dark:text-stone-100 focus:outline-none focus:ring-1 focus:ring-red-600 {{ $errors->has('email') ? 'border-red-500' : 'border-stone-300' }}">
+            <p id="email-hint" class="mt-1 text-xs text-stone-500 dark:text-stone-400">We will check this email is unique when you submit.</p>
             @error('email')<p class="mt-1 text-sm text-red-700">{{ $message }}</p>@enderror
 
             <label for="password" class="mt-4 block text-sm font-semibold">Password</label>
-            <input id="password" name="password" type="password" v-model="password" required class="mt-1 w-full rounded-lg border px-3 py-2 text-sm dark:border-stone-600 dark:bg-stone-800 dark:text-stone-100 focus:outline-none focus:ring-1 focus:ring-red-600 {{ $errors->has('password') ? 'border-red-500' : 'border-stone-300' }}">
-            <p class="mt-1 text-xs text-stone-500 dark:text-stone-400">[[ passwordHint ]]</p>
-            <div class="mt-1 h-1.5 w-full rounded bg-stone-200 dark:bg-stone-700"><div class="h-1.5 rounded bg-red-600" :style="{ width: strengthPct + '%' }"></div></div>
+            <input id="password" name="password" type="password" required class="mt-1 w-full rounded-lg border px-3 py-2 text-sm dark:border-stone-600 dark:bg-stone-800 dark:text-stone-100 focus:outline-none focus:ring-1 focus:ring-red-600 {{ $errors->has('password') ? 'border-red-500' : 'border-stone-300' }}">
+            <p id="password-hint" data-empty-hint="Password must be at least 8 characters." class="mt-1 text-xs text-stone-500 dark:text-stone-400">Password must be at least 8 characters.</p>
+            <div class="mt-1 h-1.5 w-full rounded bg-stone-200 dark:bg-stone-700"><div id="strength-bar" class="h-1.5 rounded bg-red-600" style="width: 0%"></div></div>
             @error('password')<p class="mt-1 text-sm text-red-700">{{ $message }}</p>@enderror
 
             <label for="role" class="mt-4 block text-sm font-semibold">Role</label>
@@ -57,24 +57,6 @@
         </form>
         <p class="mt-6 text-sm"><a href="/users" class="text-red-600 hover:underline">← Back to users</a></p>
     </div>
-    <script src="https://cdn.jsdelivr.net/npm/vue@3.4.31/dist/vue.global.prod.js"></script>
-    <script>
-        // Day 11: lightweight Vue (CDN) for live form feedback only. Form still submits normally without it.
-        if (window.Vue) {
-            Vue.createApp({
-                delimiters: ['[[', ']]'],
-                data: function () { return { email: @json(old('email', '')), password: '' }; },
-                computed: {
-                    emailHint: function () { return this.email && this.email.indexOf('@') === -1 ? 'That email is missing @.' : 'We will check this email is unique when you submit.'; },
-                    strengthPct: function () { return Math.min(100, this.password.length * 12); },
-                    passwordHint: function () {
-                        if (!this.password) return 'Password must be at least 8 characters.';
-                        if (this.password.length < 8) return 'Too short — ' + this.password.length + '/8 characters.';
-                        return 'Good length — ' + this.password.length + ' characters.';
-                    }
-                }
-            }).mount('#form-app');
-        }
-    </script>
+    {{-- Live form feedback now lives in resources/js/app.js (plain JS, no Vue/CDN). --}}
 </body>
 </html>

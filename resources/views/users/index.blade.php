@@ -79,15 +79,15 @@
                 @enderror
             </div>
 
-            <div id="search-app">
+            <div>
                 <form method="GET" action="/users" class="mt-6 flex flex-col gap-2 sm:flex-row" id="search-form">
-                    <input type="text" name="search" v-model="searchText" placeholder="Search by name or email…" class="flex-1 rounded-lg border border-stone-300 dark:border-stone-600 dark:bg-stone-800 px-3 py-2 text-sm dark:text-stone-100 focus:border-red-600 focus:outline-none focus:ring-1 focus:ring-red-600">
+                    <input type="text" name="search" value="{{ $search ?? '' }}" placeholder="Search by name or email…" class="flex-1 rounded-lg border border-stone-300 dark:border-stone-600 dark:bg-stone-800 px-3 py-2 text-sm dark:text-stone-100 focus:border-red-600 focus:outline-none focus:ring-1 focus:ring-red-600">
                     <button type="submit" class="rounded-lg bg-stone-900 px-4 py-2 text-sm font-semibold text-white hover:bg-stone-700">Search</button>
                     @if (!empty($search))
                         <a href="/users" class="self-center text-sm text-red-600 hover:underline">Clear</a>
                     @endif
                 </form>
-                <p class="mt-1 text-xs text-stone-500 dark:text-stone-400">[[ hint ]]</p>
+                <p id="search-hint" class="mt-1 text-xs text-stone-500 dark:text-stone-400">Tip: search by name or email, then press Search.</p>
             </div>
 
             <div class="mt-6 overflow-x-auto rounded-lg border border-stone-200 dark:border-stone-700">
@@ -150,48 +150,7 @@
             <p class="mt-6 text-sm"><a href="/" class="text-red-600 hover:underline">← Back to home</a></p>
         </div>
     </div>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-    <script>
-        // Day 10 charts: real counts from the controller.
-        var chartData = @json($charts);
-        if (window.Chart) {
-            new Chart(document.getElementById('chart-month'), {
-                type: 'bar',
-                data: { labels: chartData.months, datasets: [{ label: 'Users', data: chartData.monthTotals, backgroundColor: '#dc2626' }] },
-                options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
-            });
-            new Chart(document.getElementById('chart-role'), {
-                type: 'doughnut',
-                data: { labels: chartData.roles, datasets: [{ data: chartData.roleTotals, backgroundColor: ['#4f46e5', '#16a34a'] }] },
-                options: { responsive: true, maintainAspectRatio: false }
-            });
-        }
-        // Day 9 loading state: show feedback while the search submits.
-        document.getElementById('search-form').addEventListener('submit', function () {
-            var btn = this.querySelector('button[type="submit"]');
-            if (btn) { btn.disabled = true; btn.textContent = 'Searching…'; }
-        });
-        // Day 12: auto-hide the success toast after 5 seconds.
-        var toast = document.getElementById('toast');
-        if (toast) { setTimeout(function () { toast.remove(); }, 5000); }
-    </script>
-    <script src="https://cdn.jsdelivr.net/npm/vue@3.4.31/dist/vue.global.prod.js"></script>
-    <script>
-        // Day 11: lightweight Vue (CDN) for live search feedback only.
-        // The form still submits normally if Vue fails to load.
-        if (window.Vue) {
-            Vue.createApp({
-                delimiters: ['[[', ']]'],
-                data: function () { return { searchText: @json($search ?? '') }; },
-                computed: {
-                    hint: function () {
-                        if (!this.searchText) return 'Tip: search by name or email, then press Search.';
-                        if (this.searchText.length < 3) return 'Keep typing — ' + this.searchText.length + ' character(s) so far.';
-                        return 'Ready to search for “' + this.searchText + '”.';
-                    }
-                }
-            }).mount('#search-app');
-        }
-    </script>
+    {{-- Chart data for the bundled Chart.js in resources/js/app.js (no CDN). --}}
+    <script type="application/json" id="chart-data">@json($charts)</script>
 </body>
 </html>
